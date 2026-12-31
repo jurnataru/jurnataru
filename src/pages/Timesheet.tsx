@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Plus, Trash2, Clock, Pencil } from "lucide-react";
 import { api } from "../utils/api";
 import { useAppStore } from "../store/useAppStore";
@@ -34,6 +34,18 @@ interface SessionRow {
   currency: string;
 }
 
+// Every project, archived ones included, and the sessions in the period.
+async function loadSessions(startDate: string, endDate: string) {
+  const projects = (await api.projects.getAllIncludingArchived()) as Project[];
+  const start = new Date(`${startDate}T00:00:00`).toISOString();
+  const end = new Date(`${endDate}T23:59:59`).toISOString();
+  const sessions = (await api.sessions.getByDateRange(
+    start,
+    end,
+  )) as SessionRow[];
+  return { projects, sessions };
+}
+
 export default function Timesheet() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { projects, setProjects } = useAppStore();
@@ -41,7 +53,6 @@ export default function Timesheet() {
   const [showModal, setShowModal] = useState(false);
   const [editingSession, setEditingSession] = useState<SessionRow | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
 
   const [selectedProject, setSelectedProject] = useState<number | "all">("all");
   const [startDate, setStartDate] = useState(() => {
@@ -53,33 +64,35 @@ export default function Timesheet() {
     return toDateInputValue(new Date());
   });
   const [pageSize, setPageSize] = useState(25);
-  const [currentPage, setCurrentPage] = useState(1);
+  // The page belongs to the filters it was chosen with: when they change, it
+  // goes back to 1 in the same render, without an effect.
+  const filters = `${selectedProject} ${startDate} ${endDate} ${pageSize}`;
+  const [page, setPage] = useState({ filters, number: 1 });
+  if (page.filters !== filters) setPage({ filters, number: 1 });
+  const currentPage = page.filters === filters ? page.number : 1;
+  const setCurrentPage = (number: number) => setPage({ filters, number });
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    const allProjects =
-      (await api.projects.getAllIncludingArchived()) as Project[];
-    setProjects(allProjects);
-
-    const start = new Date(`${startDate}T00:00:00`).toISOString();
-    const end = new Date(`${endDate}T23:59:59`).toISOString();
-    const data = (await api.sessions.getByDateRange(
-      start,
-      end,
-    )) as SessionRow[];
-
-    setSessions(data);
-    setLoading(false);
-  }, [startDate, endDate, setProjects]);
+  // The sessions on screen belong to the period they were loaded for; until
+  // those of the current period arrive, the page shows that it is loading.
+  // A reload after an add, edit or delete counts as a new request.
+  const [reloads, setReloads] = useState(0);
+  const reload = () => setReloads((n) => n + 1);
+  const request = `${startDate} ${endDate} ${reloads}`;
+  const [loaded, setLoaded] = useState("");
+  const loading = loaded !== request;
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
-
-  // Reset to page 1 when filters or page size change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedProject, startDate, endDate, pageSize]);
+    let current = true;
+    loadSessions(startDate, endDate).then(({ projects, sessions }) => {
+      if (!current) return;
+      setProjects(projects);
+      setSessions(sessions);
+      setLoaded(request);
+    });
+    return () => {
+      current = false;
+    };
+  }, [startDate, endDate, request, setProjects]);
 
   // Scroll to top of content area on page change
   useEffect(() => {
@@ -95,7 +108,7 @@ export default function Timesheet() {
   }) => {
     await api.sessions.addManual(data);
     setShowModal(false);
-    loadData();
+    reload();
   };
 
   const handleEditSession = async (data: {
@@ -108,14 +121,14 @@ export default function Timesheet() {
     if (!editingSession) return;
     await api.sessions.update({ id: editingSession.id, ...data });
     setEditingSession(null);
-    loadData();
+    reload();
   };
 
   const handleDelete = async () => {
     if (!confirmDeleteId) return;
     await api.sessions.delete(confirmDeleteId);
     setConfirmDeleteId(null);
-    loadData();
+    reload();
   };
 
   const filtered =

@@ -7,22 +7,17 @@ const MIDNIGHT_CHECK_MS = 15_000;
 
 export const useTimer = () => {
   const { activeTimer, startTimer, stopTimer } = useAppStore();
-  const [elapsed, setElapsed] = useState(0);
-
+  // While a timer runs, the clock moves on every second and the elapsed time
+  // follows from it; a timer started since the last tick counts from zero.
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    if (!activeTimer) {
-      setElapsed(0);
-      return;
-    }
-
-    const tick = () =>
-      setElapsed(
-        Math.floor((Date.now() - activeTimer.startTime.getTime()) / 1000),
-      );
-    tick();
-    const interval = setInterval(tick, 1000);
+    if (!activeTimer) return;
+    const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(interval);
   }, [activeTimer]);
+  const elapsed = activeTimer
+    ? Math.max(0, Math.floor((now - activeTimer.startTime.getTime()) / 1000))
+    : 0;
 
   // Starting another project while a timer runs switches to it
   const start = async (projectId: number) => {

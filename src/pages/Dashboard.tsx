@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Square } from "lucide-react";
 import { api, onRecoveryComplete } from "../utils/api";
 import { useAppStore } from "../store/useAppStore";
@@ -19,6 +19,27 @@ import {
 // A running session is billed from its first minute, rounded up per minute
 const liveBillableSecs = (elapsed: number) =>
   Math.max(Math.ceil(elapsed / 60) * 60, 60);
+
+// The active projects, and the duration of each session started today per
+// project: not summed, so the minute ceiling applies per session, as in Reports.
+async function loadToday(today: string) {
+  const projects = (await api.projects.getAll()) as Project[];
+
+  const dayStart = new Date(`${today}T00:00:00`);
+  const dayEnd = new Date(dayStart);
+  dayEnd.setDate(dayEnd.getDate() + 1);
+  const sessions = (await api.sessions.getByDateRange(
+    dayStart.toISOString(),
+    dayEnd.toISOString(),
+  )) as { project_id: number; duration_seconds: number }[];
+
+  const durations: Record<number, number[]> = {};
+  sessions.forEach((s) => {
+    if (!durations[s.project_id]) durations[s.project_id] = [];
+    durations[s.project_id].push(s.duration_seconds);
+  });
+  return { projects, durations };
+}
 
 export default function Dashboard() {
   const { projects, setProjects, addProject, updateProject } = useAppStore();
@@ -41,42 +62,28 @@ export default function Dashboard() {
     return () => clearInterval(interval);
   }, []);
 
-  // Only the first load shows the loading state; refreshes update in place
-  const loadData = useCallback(async () => {
-    const allProjects = (await api.projects.getAll()) as Project[];
-    setProjects(allProjects);
-
-    const dayStart = new Date(`${today}T00:00:00`);
-    const dayEnd = new Date(dayStart);
-    dayEnd.setDate(dayEnd.getDate() + 1);
-
-    const sessions = (await api.sessions.getByDateRange(
-      dayStart.toISOString(),
-      dayEnd.toISOString(),
-    )) as { project_id: number; duration_seconds: number }[];
-
-    // Individual durations per project (not summed), so the minute
-    // ceiling applies per session, consistent with Reports
-    const durations: Record<number, number[]> = {};
-    sessions.forEach((s) => {
-      if (!durations[s.project_id]) durations[s.project_id] = [];
-      durations[s.project_id].push(s.duration_seconds);
-    });
-    setSessionDurations(durations);
-    setLoading(false);
-  }, [today, setProjects]);
-
-  // Reload whenever the running session changes: start, stop, switch or
-  // midnight split all move time between sessions
+  // Reload whenever the running session changes (start, stop, switch and
+  // midnight split all move time between sessions), after an archive, and
+  // after a timer left running is recovered. Only the first load shows the
+  // loading state; reloads update in place.
   const activeSessionId = activeTimer?.sessionId;
-  useEffect(() => {
-    loadData();
-  }, [loadData, activeSessionId]);
+  const [reloads, setReloads] = useState(0);
+  const reload = () => setReloads((n) => n + 1);
 
   useEffect(() => {
-    const unsubscribe = onRecoveryComplete(() => loadData());
-    return () => unsubscribe();
-  }, [loadData]);
+    let current = true;
+    loadToday(today).then(({ projects, durations }) => {
+      if (!current) return;
+      setProjects(projects);
+      setSessionDurations(durations);
+      setLoading(false);
+    });
+    return () => {
+      current = false;
+    };
+  }, [today, setProjects, activeSessionId, reloads]);
+
+  useEffect(() => onRecoveryComplete(() => setReloads((n) => n + 1)), []);
 
   const handleCreateProject = async (data: ProjectData) => {
     const newProject = (await api.projects.create(data)) as Project;
@@ -99,7 +106,7 @@ export default function Dashboard() {
     if (isRunning(confirmArchiveId)) await stop();
     await api.projects.archive(confirmArchiveId);
     setConfirmArchiveId(null);
-    loadData();
+    reload();
   };
 
   if (loading) {
@@ -147,7 +154,9 @@ export default function Dashboard() {
     ? projects.find((p) => p.id === activeTimer.projectId)
     : undefined;
   const sessionAmount = runningProject
-    ? roundMoney((liveBillableSecs(elapsed) / 3600) * runningProject.hourly_rate)
+    ? roundMoney(
+        (liveBillableSecs(elapsed) / 3600) * runningProject.hourly_rate,
+      )
     : 0;
 
   return (
@@ -167,10 +176,7 @@ export default function Dashboard() {
             })}
           </p>
         </div>
-        <button
-          onClick={() => setShowAddModal(true)}
-          className={btn.dark}
-        >
+        <button onClick={() => setShowAddModal(true)} className={btn.dark}>
           <Plus size={16} strokeWidth={2.25} />
           New project
         </button>

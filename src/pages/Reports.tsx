@@ -1,10 +1,5 @@
-import { useState, useEffect, useCallback, useRef } from "react";
-import {
-  FileText,
-  Table,
-  Download,
-  AlertTriangle,
-} from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { FileText, Table, Download, AlertTriangle } from "lucide-react";
 import { api } from "../utils/api";
 import { useAppStore } from "../store/useAppStore";
 import { Project } from "../types";
@@ -67,12 +62,31 @@ interface LineItem {
 
 type ReportMode = "timesheet" | "invoice";
 
+// Every project, archived ones included, the settings, and the sessions in the
+// period: with "All projects", those of archived projects are left out; a
+// project chosen by name, archived or not, brings all its sessions.
+async function loadReport(
+  selectedProject: number | "all",
+  startDate: string,
+  endDate: string,
+) {
+  const projects = (await api.projects.getAllIncludingArchived()) as Project[];
+  const settings = (await api.settings.getAll()) as Settings;
+  const start = new Date(`${startDate}T00:00:00`).toISOString();
+  const end = new Date(`${endDate}T23:59:59`).toISOString();
+  const sessions = (
+    selectedProject === "all"
+      ? await api.sessions.getByDateRangeActiveOnly(start, end)
+      : await api.sessions.getByDateRange(start, end)
+  ) as SessionRow[];
+  return { projects, settings, sessions };
+}
+
 export default function Reports() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { projects, setProjects } = useAppStore();
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<ReportMode>("timesheet");
   const [invoiceNumber, setInvoiceNumber] = useState("");
   const [autoInvoiceNumber, setAutoInvoiceNumber] = useState("");
@@ -80,7 +94,6 @@ export default function Reports() {
   const [isInvoiceNumberManual, setIsInvoiceNumberManual] = useState(false);
   const [includeSessionDetail, setIncludeSessionDetail] = useState(false);
   const [pageSize, setPageSize] = useState(25);
-  const [currentPage, setCurrentPage] = useState(1);
 
   const [selectedProject, setSelectedProject] = useState<number | "all">("all");
   const [startDate, setStartDate] = useState(() => {
@@ -92,46 +105,42 @@ export default function Reports() {
     return toDateInputValue(new Date());
   });
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  // The page belongs to the filters and view it was chosen with: when they
+  // change, it goes back to 1 in the same render, without an effect.
+  const filters = `${selectedProject} ${startDate} ${endDate} ${pageSize} ${mode}`;
+  const [page, setPage] = useState({ filters, number: 1 });
+  if (page.filters !== filters) setPage({ filters, number: 1 });
+  const currentPage = page.filters === filters ? page.number : 1;
+  const setCurrentPage = (number: number) => setPage({ filters, number });
 
-    const allProjects =
-      (await api.projects.getAllIncludingArchived()) as Project[];
-    setProjects(allProjects);
-
-    const s = (await api.settings.getAll()) as Settings;
-    setSettings(s);
-
-    const counter = parseInt(s.invoice_counter || "0") + 1;
-    const prefix = s.invoice_prefix || "INV-2026-";
-    const generated = `${prefix}${String(counter).padStart(3, "0")}`;
-    setInvoiceNumber(generated);
-    setAutoInvoiceNumber(generated);
-    setAutoInvoiceCounter(counter);
-    setIsInvoiceNumberManual(false);
-
-    const start = new Date(`${startDate}T00:00:00`).toISOString();
-    const end = new Date(`${endDate}T23:59:59`).toISOString();
-
-    // When "All Projects" is selected, exclude archived projects from results.
-    // When a specific project is selected (active or archived), load all its sessions.
-    const data = (
-      selectedProject === "all"
-        ? await api.sessions.getByDateRangeActiveOnly(start, end)
-        : await api.sessions.getByDateRange(start, end)
-    ) as SessionRow[];
-    setSessions(data);
-
-    setLoading(false);
-  }, [startDate, endDate, selectedProject, setProjects]);
+  // The report on screen belongs to the filters it was loaded for; until the
+  // current ones arrive, the page shows that it is loading.
+  const request = `${selectedProject} ${startDate} ${endDate}`;
+  const [loaded, setLoaded] = useState("");
+  const loading = loaded !== request;
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    let current = true;
+    loadReport(selectedProject, startDate, endDate).then((report) => {
+      if (!current) return;
+      setProjects(report.projects);
+      setSettings(report.settings);
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedProject, startDate, endDate, pageSize, mode]);
+      const counter = parseInt(report.settings.invoice_counter || "0") + 1;
+      const prefix = report.settings.invoice_prefix || "INV-2026-";
+      const generated = `${prefix}${String(counter).padStart(3, "0")}`;
+      setInvoiceNumber(generated);
+      setAutoInvoiceNumber(generated);
+      setAutoInvoiceCounter(counter);
+      setIsInvoiceNumberManual(false);
+
+      setSessions(report.sessions);
+      setLoaded(request);
+    });
+    return () => {
+      current = false;
+    };
+  }, [selectedProject, startDate, endDate, request, setProjects]);
 
   // Scroll to top of content area on page change
   useEffect(() => {
@@ -443,7 +452,11 @@ export default function Reports() {
       doc.setPage(i);
       doc.setFontSize(8);
       doc.setTextColor(180, 180, 180);
-      doc.text("Generated with Jurnataru", 14, doc.internal.pageSize.height - 8);
+      doc.text(
+        "Generated with Jurnataru",
+        14,
+        doc.internal.pageSize.height - 8,
+      );
     }
 
     const safeInvoiceNumber = invoiceNumber.replace(/[^a-zA-Z0-9-_]/g, "_");
@@ -891,8 +904,8 @@ export default function Reports() {
         icon={AlertTriangle}
         title={`These sessions use different currencies (${currencies.join(", ")})`}
       >
-        An invoice can only have one currency. Select a single project to
-        export it.
+        An invoice can only have one currency. Select a single project to export
+        it.
       </Notice>
     ) : (
       <div
@@ -1013,16 +1026,15 @@ export default function Reports() {
         )}
       </div>
 
-      {mode === "invoice" &&
-        (isInvoiceNumberManual || isInvoiceNumberUsed) && (
-          <p
-            className={`-mt-3 text-xs ${isInvoiceNumberManual ? "text-amber-700" : "text-faint"}`}
-          >
-            {isInvoiceNumberManual
-              ? "Custom invoice number: the automatic counter will not advance."
-              : "This number was already exported. Change project or period for a new one."}
-          </p>
-        )}
+      {mode === "invoice" && (isInvoiceNumberManual || isInvoiceNumberUsed) && (
+        <p
+          className={`-mt-3 text-xs ${isInvoiceNumberManual ? "text-amber-700" : "text-faint"}`}
+        >
+          {isInvoiceNumberManual
+            ? "Custom invoice number: the automatic counter will not advance."
+            : "This number was already exported. Change project or period for a new one."}
+        </p>
+      )}
 
       {loading ? (
         <div className="flex h-40 items-center justify-center text-sm text-faint">
@@ -1154,9 +1166,7 @@ export default function Reports() {
                     )}
                     <div className="flex gap-6 border-t border-line pt-1.5 text-sm font-bold text-ink">
                       <span>Total</span>
-                      <span className="w-32 text-right">
-                        {formatTotal()}
-                      </span>
+                      <span className="w-32 text-right">{formatTotal()}</span>
                     </div>
                   </div>
                 </div>
@@ -1287,7 +1297,9 @@ export default function Reports() {
                       <tr
                         key={session.id}
                         className={
-                          i === 0 ? "border-t border-line-soft first:border-t-0" : ""
+                          i === 0
+                            ? "border-t border-line-soft first:border-t-0"
+                            : ""
                         }
                       >
                         <td className="py-2.5 pl-5 pr-3 align-top text-ink-2 tabular-nums">
