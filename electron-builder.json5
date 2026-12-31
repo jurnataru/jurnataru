@@ -1,0 +1,49 @@
+{
+  $schema: "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  appId: "com.jurnataru.app",
+  asar: true,
+  productName: "Jurnataru",
+  copyright: "© 2026 saveriogiostra",
+  // Installers and latest*.yml go to a draft GitHub release, published by hand; installed copies look for
+  // updates in the latest published release.
+  publish: {
+    provider: "github",
+    owner: "jurnataru",
+    repo: "jurnataru",
+    releaseType: "draft",
+  },
+  directories: {
+    output: "release/${version}",
+  },
+  files: ["dist", "dist-electron"],
+  mac: {
+    target: ["dmg"],
+    icon: "public/icon.png",
+    artifactName: "${productName}-Mac-${arch}.${ext}",
+  },
+  win: {
+    target: [
+      {
+        target: "nsis",
+        arch: ["x64"],
+      },
+    ],
+    icon: "public/icon.ico",
+    artifactName: "${productName}-Windows-Setup.${ext}",
+  },
+  nsis: {
+    oneClick: false,
+    perMachine: false,
+    allowToChangeInstallationDirectory: false,
+    deleteAppDataOnUninstall: false,
+  },
+  linux: {
+    target: ["AppImage"],
+    icon: "public/icon.png",
+    artifactName: "${productName}-Linux.${ext}",
+  },
+  extraResources: [
+    { from: "help.html", to: "help.html" },
+    { from: "LICENSE", to: "LICENSE.txt" },
+  ],
+}

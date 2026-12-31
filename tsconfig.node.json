@@ -1,0 +1,16 @@
+{
+  // The Vite configuration and the build plugin it loads, which run in Node.js.
+  "compilerOptions": {
+    "composite": true,
+    // vite.config.ts imports the plugin with its extension, as Node.js needs when it loads the config itself.
+    "allowImportingTsExtensions": true,
+    "emitDeclarationOnly": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "allowSyntheticDefaultImports": true,
+    "skipLibCheck": true
+  },
+  "include": ["vite.config.ts", "scripts/thirdPartyLicences.ts"]
+}

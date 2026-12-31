@@ -1,0 +1,113 @@
+# Builds the installers for Windows, macOS and Linux, started by hand from the Actions tab.
+#
+# Without "publish", the installers are kept as the run's artifacts for a week, to be tried. With it, a draft
+# release v<version> is created with the installers and the latest*.yml files the updater reads; installed
+# copies see the version once the draft is published by hand.
+#
+# Only the automatic GITHUB_TOKEN is used: there are no secrets. The macOS build is not signed (code signing is
+# deferred), so macOS copies don't update themselves. Every action is pinned to a commit, not a tag that could
+# be moved.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Create a draft release with the installers
+        type: boolean
+        default: false
+      notes:
+        description: What changed, in English (shown to users before they install)
+        type: string
+        default: ""
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read the version
+        id: version
+        run: echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+      - name: A release says what changed
+        if: inputs.publish && inputs.notes == ''
+        run: |
+          echo "Write the notes to publish a release." >&2
+          exit 1
+      # Created before the builds so that the three jobs upload into the same draft.
+      - name: Create the draft release
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "A release v$VERSION already exists: raise the version in package.json, or delete the draft." >&2
+            exit 1
+          fi
+          gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "Jurnataru $VERSION" --notes "$NOTES"
+
+  build:
+    name: ${{ matrix.name }}
+    needs: draft
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            runner: windows-latest
+            args: --win
+            files: |
+              release/*/*.exe
+              release/*/*.blockmap
+              release/*/latest.yml
+          - name: linux
+            runner: ubuntu-24.04
+            args: --linux
+            files: |
+              release/*/*.AppImage
+              release/*/latest-linux.yml
+          # Intel and Apple silicon, one installer each.
+          - name: macos
+            runner: macos-latest
+            args: --mac --x64 --arm64
+            files: |
+              release/*/*.dmg
+              release/*/*.blockmap
+              release/*/latest-mac.yml
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder ${{ matrix.args }} --publish ${{ inputs.publish && 'always' || 'never' }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jurnataru-${{ matrix.name }}
+          path: ${{ matrix.files }}
+          retention-days: 7
+          if-no-files-found: error

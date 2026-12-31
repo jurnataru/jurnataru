@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jurnataru — Help</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* The application's palette (src/index.css). */
+      :root {
+        --bg: #f4f4f1;
+        --bg-card: #ffffff;
+        --bg-nav: #f1f0ec;
+        --border: #e7e6e1;
+        --text: #1c1b19;
+        --text-muted: #6b6a64;
+        --accent: #0f766e;
+        --accent-soft: #e3efed;
+        --tip-bg: #e9f2f0;
+        --tip-border: #b9d6d1;
+        --tip-text: #115e59;
+        --warn-bg: #fbf1e4;
+        --warn-border: #e9c99b;
+        --warn-text: #8a4b0c;
+        --nav-width: 220px;
+        --header-height: 52px;
+      }
+
+      body {
+        font-family: system-ui, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 14px;
+        line-height: 1.7;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      header {
+        height: var(--header-height);
+        background: var(--bg-nav);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        padding: 0 24px;
+        gap: 10px;
+        flex-shrink: 0;
+        -webkit-app-region: drag;
+      }
+
+      header .logo {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--accent);
+        letter-spacing: -0.3px;
+      }
+
+      header .badge {
+        font-size: 11px;
+        color: var(--text-muted);
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        padding: 2px 8px;
+        border-radius: 20px;
+      }
+
+      .layout {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+      }
+
+      nav {
+        width: var(--nav-width);
+        background: var(--bg-nav);
+        border-right: 1px solid var(--border);
+        padding: 20px 0;
+        overflow-y: auto;
+        flex-shrink: 0;
+      }
+
+      nav .section-label {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        padding: 0 16px 8px;
+      }
+
+      nav a {
+        display: block;
+        padding: 7px 16px;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 13px;
+        border-left: 2px solid transparent;
+        transition:
+          color 0.15s,
+          border-color 0.15s,
+          background 0.15s;
+      }
+
+      nav a:hover {
+        color: var(--text);
+        background: rgba(28, 27, 25, 0.04);
+      }
+
+      nav a.active {
+        color: var(--accent);
+        border-left-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      nav .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 12px 16px;
+      }
+
+      main {
+        flex: 1;
+        overflow-y: auto;
+        padding: 40px 48px;
+        scroll-behavior: smooth;
+      }
+
+      section {
+        max-width: 680px;
+        margin-bottom: 64px;
+      }
+
+      section:last-child {
+        margin-bottom: 0;
+      }
+
+      h1 {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 8px;
+        letter-spacing: -0.4px;
+      }
+
+      h2 {
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--text);
+        margin: 28px 0 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      h1 + p.intro {
+        color: var(--text-muted);
+        margin-bottom: 28px;
+        font-size: 14px;
+      }
+
+      p {
+        margin-bottom: 12px;
+        color: var(--text);
+      }
+
+      .field {
+        display: flex;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+        align-items: flex-start;
+      }
+
+      .field:last-child {
+        border-bottom: none;
+      }
+
+      .field-name {
+        min-width: 160px;
+        font-weight: 500;
+        color: var(--text);
+        font-size: 13px;
+        padding-top: 1px;
+      }
+
+      .field-desc {
+        color: var(--text-muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .steps {
+        counter-reset: step;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin: 20px 0;
+      }
+
+      .step {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+      }
+
+      .step-num {
+        counter-increment: step;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--accent-soft);
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .step-content strong {
+        display: block;
+        color: var(--text);
+        font-weight: 600;
+        margin-bottom: 3px;
+        font-size: 13px;
+      }
+
+      .step-content p {
+        color: var(--text-muted);
+        font-size: 13px;
+        margin: 0;
+      }
+
+      .tip {
+        background: var(--tip-bg);
+        border: 1px solid var(--tip-border);
+        border-radius: 8px;
+        padding: 14px 16px;
+        margin: 20px 0;
+      }
+
+      .tip-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        color: var(--tip-text);
+        margin-bottom: 6px;
+      }
+
+      .tip p {
+        color: var(--tip-text);
+        font-size: 13px;
+        margin: 0;
+        opacity: 0.9;
+      }
+
+      .warn {
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-border);
+        border-radius: 8px;
+        padding: 14px 16px;
+        margin: 20px 0;
+      }
+
+      .warn-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        color: var(--warn-text);
+        margin-bottom: 6px;
+      }
+
+      .warn p {
+        color: var(--warn-text);
+        font-size: 13px;
+        margin: 0;
+        opacity: 0.9;
+      }
+
+      .fields-block {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 4px 16px;
+        margin: 12px 0;
+      }
+
+      code {
+        font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+        font-size: 0.9em;
+      }
+
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #9a988f;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="logo">Jurnataru</span>
+      <span class="badge">Help & Guide</span>
+    </header>
+
+    <div class="layout">
+      <nav id="sidebar">
+        <div class="section-label">Guide</div>
+        <a href="#getting-started" class="active">Getting started</a>
+        <div class="divider"></div>
+        <div class="section-label">Tabs</div>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#timesheet">Timesheet</a>
+        <a href="#reports">Reports</a>
+        <a href="#settings">Settings</a>
+        <div class="divider"></div>
+        <div class="section-label">Billing</div>
+        <a href="#billing">How billing works</a>
+        <a href="#data">Your data</a>
+      </nav>
+
+      <main id="main-content">
+        <section id="getting-started">
+          <h1>Getting started</h1>
+          <p class="intro">Up and running in three steps.</p>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <strong>Configure your details</strong>
+                <p>
+                  Go to <b>Settings</b> and fill in your name, company, tax
+                  number and address. They appear in the header of every invoice
+                  you generate. If you charge tax, turn it on in the Tax section
+                  and set its label and rate (e.g. VAT, 20%).
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <strong>Create your first project</strong>
+                <p>
+                  Go to <b>Dashboard</b> and click <b>New project</b>. Give it a
+                  name and set your hourly rate. You can create as many projects
+                  as you need.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <strong>Start tracking</strong>
+                <p>
+                  Click the play button next to a project to start the timer.
+                  Click stop when you're done. Your session is saved
+                  automatically.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="dashboard">
+          <h1>Dashboard</h1>
+          <p class="intro">
+            Your home screen. Shows all active projects and lets you track time
+            in real time.
+          </p>
+
+          <h2>Header</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">New project</div>
+              <div class="field-desc">
+                Opens a form to create a project. You'll be asked for a project
+                name, client name, client details, hourly rate, currency and
+                colour.
+              </div>
+            </div>
+          </div>
+
+          <h2>Timer and today's totals</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Timer</div>
+              <div class="field-desc">
+                While a timer runs, the panel at the top shows the project, its
+                client and rate, when it started, the elapsed time and what this
+                session has earned so far, with a button to stop it. Only one
+                timer can run at a time.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Tracked today / Earned today</div>
+              <div class="field-desc">
+                The time recorded today across all projects, and what it is
+                worth, per currency.
+              </div>
+            </div>
+          </div>
+
+          <h2>Projects</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Project row</div>
+              <div class="field-desc">
+                Each active project shows its colour, name, client, hourly rate,
+                and the time tracked and amount earned on it today.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Play / Switch</div>
+              <div class="field-desc">
+                The play button starts the timer on that project. If a timer is
+                already running on another project, the same button switches to
+                this one: the running session is stopped and saved, and a new
+                one starts.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Edit</div>
+              <div class="field-desc">
+                In the project's menu (the three dots). Changes the name, client
+                details, hourly rate, currency or colour.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Archive</div>
+              <div class="field-desc">
+                In the project's menu. Removes the project from the Dashboard.
+                Archived projects are never deleted: their sessions stay in
+                Timesheet and Reports, where the project is labelled
+                "(archived)".
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="timesheet">
+          <h1>Timesheet</h1>
+          <p class="intro">
+            A complete log of all your recorded sessions, grouped by day.
+          </p>
+
+          <h2>Header</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Session count & total</div>
+              <div class="field-desc">
+                Shows the number of sessions and total billable hours matching
+                the current filters.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Add session</div>
+              <div class="field-desc">
+                Opens a form to add a session by hand: the project, the date,
+                the start and end time, and optional notes. Sessions added this
+                way are marked "Manual" in the list. The button is disabled
+                until you have a project.
+              </div>
+            </div>
+          </div>
+
+          <h2>Filters</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Project</div>
+              <div class="field-desc">
+                Show one project's sessions or all of them. Archived projects
+                are included and labelled "(archived)". Defaults to All
+                projects.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Period</div>
+              <div class="field-desc">
+                The first and last day of the sessions to show. Defaults to the
+                last 7 days.
+              </div>
+            </div>
+          </div>
+
+          <h2>Session list</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Day group</div>
+              <div class="field-desc">
+                Sessions are grouped by date, with the total billable time for
+                that day shown on the right. Day totals are calculated across
+                all filtered sessions, not just those on the current page.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Session row</div>
+              <div class="field-desc">
+                Each row shows the time range (start – end), the project's
+                colour and name, the notes if any, a "Manual" badge if the
+                session was added by hand, and the billable duration.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Edit</div>
+              <div class="field-desc">
+                In the session's menu (the three dots). Opens the session form
+                filled in, to change the project, date, times or notes. A
+                session whose timer is still running can't be edited until you
+                stop it.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Delete</div>
+              <div class="field-desc">
+                In the session's menu. Removes the session for good, after you
+                confirm. It can't be undone.
+              </div>
+            </div>
+          </div>
+
+          <h2>Pagination</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Rows per page</div>
+              <div class="field-desc">
+                Choose how many sessions to display per page: 10, 25, 50, or
+                100. Default is 25.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Page controls</div>
+              <div class="field-desc">
+                Navigate between pages using the previous/next arrows or by
+                clicking a page number directly.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="reports">
+          <h1>Reports</h1>
+          <p class="intro">
+            Timesheets and invoices from your tracked sessions, exported as PDF
+            or Excel.
+          </p>
+
+          <h2>View mode</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Timesheet view</div>
+              <div class="field-desc">
+                The sessions in the period with a summary of their count,
+                billable time and amount. Exports produce a timesheet.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Invoice view</div>
+              <div class="field-desc">
+                A preview of the invoice: its number and period, your details,
+                the client's details (when a single project is selected), and a
+                line per project with hours, rate and amount. If tax is turned
+                on in Settings, the subtotal, the tax and the total are shown
+                separately. Exports produce this invoice.
+              </div>
+            </div>
+          </div>
+
+          <h2>Filters</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Project</div>
+              <div class="field-desc">
+                One project or All projects. All projects leaves out archived
+                projects; choosing a project, archived or not, includes all its
+                sessions.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Period</div>
+              <div class="field-desc">
+                The first and last day to include. Defaults to the current
+                month, from the 1st to today.
+              </div>
+            </div>
+          </div>
+
+          <h2>Invoice options</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Invoice number</div>
+              <div class="field-desc">
+                Filled in from your invoice prefix and a counter (e.g.
+                INV-2026-001); type in the field to use a different number. The
+                filled-in number is marked as used when you export, so the next
+                invoice gets the next number; exporting the same invoice again,
+                or as both PDF and Excel, keeps the same number.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Session detail</div>
+              <div class="field-desc">
+                When on, the invoice also lists every session, below the summary
+                by project, in the preview and in the exported files.
+              </div>
+            </div>
+          </div>
+
+          <h2>Export</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Export PDF</div>
+              <div class="field-desc">
+                Saves the timesheet or the invoice, depending on the view, as a
+                PDF file, with your details from Settings.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Export Excel</div>
+              <div class="field-desc">
+                Saves the same timesheet or invoice as an Excel file, for your
+                own accounts or for a client who prefers spreadsheets.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="settings">
+          <h1>Settings</h1>
+          <p class="intro">
+            Your details and billing preferences, used on the timesheets and
+            invoices you export.
+          </p>
+
+          <h2>Your details</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Full name</div>
+              <div class="field-desc">
+                Your full name as it will appear on invoices.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Company / trading name</div>
+              <div class="field-desc">
+                Your business or trading name. Leave blank if you invoice as an
+                individual.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Tax number</div>
+              <div class="field-desc">
+                Your VAT, EIN, ABN, or equivalent tax registration number. Shown
+                on invoices if filled in.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Address</div>
+              <div class="field-desc">
+                Your business address, shown on invoices. You can use multiple
+                lines.
+              </div>
+            </div>
+          </div>
+
+          <h2>Invoices</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Default currency</div>
+              <div class="field-desc">
+                The currency used when creating new projects. Changing this does
+                not affect existing projects. Supported: GBP, EUR, USD, CAD,
+                AUD, CHF, JPY, SEK, NOK, DKK.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Invoice number prefix</div>
+              <div class="field-desc">
+                A prefix added to auto-generated invoice numbers. For example,
+                INV-2026- produces INV-2026-001, INV-2026-002, and so on.
+              </div>
+            </div>
+          </div>
+
+          <h2>Tax</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Apply tax to invoices</div>
+              <div class="field-desc">
+                Turn on if you charge tax such as VAT or GST. Two more fields
+                appear: Label and Rate.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Label</div>
+              <div class="field-desc">
+                How the tax is labelled on your invoices. Common values: VAT,
+                IVA, GST, Sales Tax.
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-name">Rate (%)</div>
+              <div class="field-desc">
+                Your tax percentage. For example, enter 20 for 20% VAT. Tax is
+                calculated on the total billable amount and shown separately on
+                invoices.
+              </div>
+            </div>
+          </div>
+
+          <h2>About</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Version and licences</div>
+              <div class="field-desc">
+                The version you are running. <b>License (GPL-3.0)</b> opens the
+                licence Jurnataru is released under: it is free software that
+                you can use, share and change. <b>Third-party licenses</b> lists
+                the software Jurnataru is built with, and their licences.
+              </div>
+            </div>
+          </div>
+
+          <h2>Save settings</h2>
+          <div class="fields-block">
+            <div class="field">
+              <div class="field-name">Save settings</div>
+              <div class="field-desc">
+                Saves the changes to your details, invoices and tax. "Settings
+                saved" appears for a moment to confirm.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="billing">
+          <h1>How billing works</h1>
+          <p class="intro">
+            Understanding how Jurnataru calculates your billable time.
+          </p>
+
+          <h2>Minute ceiling</h2>
+          <p>
+            Jurnataru rounds up to the nearest minute, per session. This is a
+            standard freelance billing convention. You are always compensated
+            for the time you start, and never underpaid for short sessions.
+          </p>
+
+          <div class="tip">
+            <div class="tip-label">Example</div>
+            <p>
+              You start the timer and stop it after 10 seconds → billed as 1
+              minute.<br />
+              You stop it at 61 seconds → billed as 2 minutes.<br />
+              You stop it at exactly 2 minutes → billed as 2 minutes.
+            </p>
+          </div>
+
+          <h2>Live timer</h2>
+          <p>
+            The amount shown in the timer panel already reflects the minute
+            ceiling, so what you see is exactly what will be recorded when you
+            stop the timer.
+          </p>
+
+          <h2>Session end time</h2>
+          <p>
+            The end time displayed in Timesheet and Reports is calculated as
+            start time plus billable duration, not the raw clock time you
+            stopped the timer. This ensures consistency between the displayed
+            end time and the amount billed.
+          </p>
+
+          <h2>Midnight split</h2>
+          <p>
+            If you leave a timer running past midnight, Jurnataru automatically
+            splits the session into two: one for the time before midnight and
+            one for the time after. This keeps your daily records accurate
+            without any action needed from you.
+          </p>
+        </section>
+
+        <section id="data">
+          <h1>Your data</h1>
+          <p class="intro">
+            Everything stays on your computer. Jurnataru has no account and
+            sends your projects, sessions and details nowhere; the only
+            connection it makes is to look for updates.
+          </p>
+
+          <h2>Where it is kept</h2>
+          <p>
+            In one file, <code>jurnataru.db</code>, in the application's data
+            folder: <code>%APPDATA%\jurnataru</code> on Windows,
+            <code>~/Library/Application Support/jurnataru</code> on macOS and
+            <code>~/.config/jurnataru</code> on Linux. To back up, close
+            Jurnataru and copy that file somewhere safe.
+          </p>
+
+          <h2>A timer left running</h2>
+          <p>
+            If Jurnataru was closed while a timer was running, it asks the next
+            time it starts whether to save the hours up to now or discard the
+            session.
+          </p>
+
+          <h2>Updates</h2>
+          <p>
+            On Windows and Linux, Jurnataru looks for a new version when it
+            starts, downloads it in the background, and offers to restart to
+            install it; otherwise it installs when you quit. On macOS, download
+            new versions from the project's releases page on GitHub.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const links = document.querySelectorAll("nav a");
+      const sections = document.querySelectorAll("main section");
+      const mainEl = document.getElementById("main-content");
+
+      function setActive(id) {
+        links.forEach((a) => {
+          a.classList.toggle("active", a.getAttribute("href") === "#" + id);
+        });
+      }
+
+      function scrollToSection(id) {
+        const target = document.getElementById(id);
+        if (target) {
+          mainEl.scrollTo({ top: target.offsetTop - 50, behavior: "smooth" });
+          setActive(id);
+        }
+      }
+
+      window.navigateTo = scrollToSection;
+
+      links.forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          scrollToSection(a.getAttribute("href").slice(1));
+        });
+      });
+
+      mainEl.addEventListener("scroll", () => {
+        let current = sections[0].id;
+        sections.forEach((s) => {
+          if (s.offsetTop - 80 <= mainEl.scrollTop) current = s.id;
+        });
+        setActive(current);
+      });
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const hash = window.location.hash.slice(1);
+        if (hash) {
+          setTimeout(() => scrollToSection(hash), 50);
+        }
+      });
+    </script>
+  </body>
+</html>

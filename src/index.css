@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+
+  --color-canvas: #f4f4f1;
+  --color-surface: #ffffff;
+  --color-subtle: #f1f0ec;
+  --color-line: #e7e6e1;
+  --color-line-soft: #efeeea;
+  --color-field: #e2e1db;
+
+  --color-ink: #1c1b19;
+  --color-ink-2: #3d3c37;
+  --color-ink-3: #5a5953;
+  --color-muted: #6b6a64;
+  --color-faint: #9a988f;
+
+  --color-accent: #0f766e;
+  --color-accent-hover: #115e59;
+}
+
+body {
+  @apply bg-canvas text-ink font-sans antialiased;
+  font-feature-settings: "cv11" 1;
+}
+
+/* Slim scrollbars matching the palette */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-thumb {
+  background: #d6d5cf;
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: #b9b7af;
+}
+
+/* Custom title bar: the window is dragged from here, except on controls */
+@utility app-drag {
+  -webkit-app-region: drag;
+}
+@utility app-no-drag {
+  -webkit-app-region: no-drag;
+}

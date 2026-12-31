@@ -1,0 +1,58 @@
+{
+  "name": "jurnataru",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "version": "1.0.0",
+  "description": "Timesheet and invoicing tool for freelancers",
+  "author": "saveriogiostra",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run --config vitest.config.ts",
+    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "preview": "vite preview",
+    "build:win": "tsc && vite build && electron-builder --win",
+    "build:mac": "tsc && vite build && electron-builder --mac",
+    "screenshots": "npm run build && node scripts/screenshots/take.mjs"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/react": "^18.2.64",
+    "@types/react-dom": "^18.2.21",
+    "@typescript-eslint/eslint-plugin": "^8.79.0",
+    "@typescript-eslint/parser": "^8.79.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "date-fns": "^4.1.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.0",
+    "eslint": "^8.57.0",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "eslint-plugin-react-refresh": "^0.4.5",
+    "exceljs": "^4.4.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.7",
+    "lucide-react": "^1.8.0",
+    "playwright-core": "^1.66.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.2.2",
+    "vite": "^8.4.6",
+    "vite-plugin-electron": "^1.2.0",
+    "vitest": "^5.1.2",
+    "zustand": "^5.0.12"
+  },
+  "main": "dist-electron/main.js",
+  "overrides": {
+    "semver@^7": "^7.8.6"
+  }
+}
