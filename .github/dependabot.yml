@@ -13,3 +13,7 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # typescript-eslint 8 does not support TypeScript 7 yet; remove this when it does.
+    ignore:
+      - dependency-name: typescript
+        versions: [">=7"]
