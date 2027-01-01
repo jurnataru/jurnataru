@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 import { app } from "electron";
+import { defaultInvoicePrefix } from "../src/utils/invoicePrefix";
 
 const require = createRequire(import.meta.url);
 const Database = require("better-sqlite3");
@@ -73,7 +74,7 @@ const applyMigrations = () => {
     insertSetting.run("vat_number", "");
     insertSetting.run("address", "");
     insertSetting.run("default_currency", "GBP");
-    insertSetting.run("invoice_prefix", "INV-2026-");
+    insertSetting.run("invoice_prefix", defaultInvoicePrefix());
     insertSetting.run("invoice_counter", "0");
 
     db.prepare("INSERT INTO migrations (version) VALUES (?)").run(1);

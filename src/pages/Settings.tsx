@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Save, Check, ScrollText } from "lucide-react";
 import { api } from "../utils/api";
+import { defaultInvoicePrefix } from "../utils/invoicePrefix";
 import {
   btn,
   inputClass,
@@ -29,7 +30,7 @@ export default function Settings() {
   const [taxNumber, setTaxNumber] = useState("");
   const [address, setAddress] = useState("");
   const [defaultCurrency, setDefaultCurrency] = useState("GBP");
-  const [invoicePrefix, setInvoicePrefix] = useState("INV-2026-");
+  const [invoicePrefix, setInvoicePrefix] = useState(defaultInvoicePrefix);
   const [taxEnabled, setTaxEnabled] = useState(false);
   const [taxRate, setTaxRate] = useState("20");
   const [taxLabel, setTaxLabel] = useState("VAT");
@@ -46,7 +47,7 @@ export default function Settings() {
       setTaxNumber(s.vat_number || "");
       setAddress(s.address || "");
       setDefaultCurrency(s.default_currency || "GBP");
-      setInvoicePrefix(s.invoice_prefix || "INV-2026-");
+      setInvoicePrefix(s.invoice_prefix || defaultInvoicePrefix());
       setTaxEnabled(s.tax_enabled === "1");
       setTaxRate(s.tax_rate || "20");
       setTaxLabel(s.tax_label || "VAT");
@@ -171,7 +172,7 @@ export default function Settings() {
                 type="text"
                 value={invoicePrefix}
                 onChange={(e) => setInvoicePrefix(e.target.value)}
-                placeholder="e.g. INV-2026-"
+                placeholder={`e.g. ${defaultInvoicePrefix()}`}
                 className={inputClass}
               />
             </Field>

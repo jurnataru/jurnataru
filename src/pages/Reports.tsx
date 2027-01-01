@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { FileText, Table, Download, AlertTriangle } from "lucide-react";
 import { api } from "../utils/api";
+import { defaultInvoicePrefix } from "../utils/invoicePrefix";
 import { useAppStore } from "../store/useAppStore";
 import { Project } from "../types";
 import {
@@ -127,7 +128,7 @@ export default function Reports() {
       setSettings(report.settings);
 
       const counter = parseInt(report.settings.invoice_counter || "0") + 1;
-      const prefix = report.settings.invoice_prefix || "INV-2026-";
+      const prefix = report.settings.invoice_prefix || defaultInvoicePrefix();
       const generated = `${prefix}${String(counter).padStart(3, "0")}`;
       setInvoiceNumber(generated);
       setAutoInvoiceNumber(generated);
