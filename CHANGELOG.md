@@ -4,7 +4,7 @@ All notable changes to Jurnataru are documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.0] - 2027-01-01
 
 First public release of Jurnataru, free and open source.
 
