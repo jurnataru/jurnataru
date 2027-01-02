@@ -1,0 +1,20 @@
+electron-builder, which makes the AppImage, adds these libraries to it, as separate files in usr/lib. Jurnataru does
+not change them. Their source code is at the addresses below.
+
+libnotify: GNU Lesser General Public License, version 2.1 or later.
+Copyright 2004-2006 Christian Hammond, 2006 John Palmieri, 2010 Christian Persch, 2004-2006 Mike Hearn,
+2010 Red Hat, Inc.
+Source: https://launchpad.net/ubuntu/+source/libnotify
+
+libgconf: GNU Lesser General Public License, version 2 or later.
+Copyright (C) 1999, 2000, 2001, 2002, 2005 Red Hat Inc., 2000-2008 Free Software Foundation, Inc.,
+2008 Matthias Clasen, 2005 Novell, Inc, 2005 Mark McLoughlin, 2001 Sun Microsystems, Inc.
+Source: https://launchpad.net/ubuntu/+source/gconf
+
+libappindicator: GNU Lesser General Public License, version 2.1.
+Copyright (C) 2009, 2010 Canonical Ltd.
+Source: https://launchpad.net/ubuntu/+source/libappindicator
+
+libindicator: GNU General Public License, version 3, the licence of Jurnataru (LICENSE.txt in the application).
+Copyright 2009-2010 Ted Gould, Canonical Ltd.
+Source: https://launchpad.net/ubuntu/+source/libindicator

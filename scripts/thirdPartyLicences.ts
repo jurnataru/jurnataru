@@ -7,6 +7,7 @@
 // installer ships) and Vite (whose module preload helper is in the bundle). A
 // package's own licence files are used; one that ships none gets the standard text of its licence (the first of
 // MIT, ISC, Apache-2.0, BSD-3-Clause, MPL-2.0 its expression allows), with its authors as the copyright holders.
+// What electron-builder adds to the installers, which npm doesn't list, is in INSTALLER_PARTS.
 // Chromium's own notices are in LICENSES.chromium.html, which Electron places next to the application.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -21,6 +22,30 @@ const LICENCE_FILE =
   /^(licen[cs]e|copying|notice|unlicense|copyright)(?!.*\.spdx$)/i;
 const FALLBACK_ORDER = ["MIT", "ISC", "Apache-2.0", "BSD-3-Clause", "MPL-2.0"];
 const ALWAYS = ["electron", "vite"];
+// Added by electron-builder 26: NSIS, its plug-ins and elevate.exe to the Windows installer, the runtime and
+// usr/lib to the AppImage. To be checked against the installers when electron-builder changes its tools. Each text is
+// scripts/licenses/installers/<name>.txt.
+const INSTALLER_PARTS: { name: string; license: string; texts: string[] }[] = [
+  { name: "NSIS", license: "Zlib, bzip2, CPL-1.0", texts: ["nsis"] },
+  {
+    name: "NSIS plug-ins UAC, WinShell, StdUtils and Nsis7z",
+    license: "Zlib, freeware, LGPL-2.1",
+    texts: ["nsis-plugins", "LGPL-2.1"],
+  },
+  { name: "Elevate", license: "MIT", texts: ["elevate"] },
+  {
+    name: "AppImage runtime",
+    license: "MIT, BSD-2-Clause",
+    texts: ["appimage-runtime", "squashfuse"],
+  },
+  { name: "libXss", license: "MIT", texts: ["libXss"] },
+  { name: "libXtst", license: "MIT", texts: ["libXtst"] },
+  {
+    name: "libnotify, libgconf, libappindicator and libindicator",
+    license: "LGPL-2.1, LGPL-2.0-or-later, GPL-3.0",
+    texts: ["linux-libraries", "LGPL-2.1"],
+  },
+];
 const STYLESHEET = path.join(ROOT, "src", "index.css");
 
 interface LockEntry {
@@ -37,7 +62,7 @@ interface Pkg {
   texts: string[];
 }
 
-const label = (pkg: Pkg) => `${pkg.name} ${pkg.version}`;
+const label = (pkg: Pkg) => `${pkg.name} ${pkg.version}`.trim();
 
 const normalize = (text: string) =>
   text
@@ -127,17 +152,32 @@ function describe(lockPath: string, entry: LockEntry | undefined): Pkg {
   };
 }
 
-function render(packages: Pkg[]): string {
+const installerParts = (): Pkg[] =>
+  INSTALLER_PARTS.map(({ name, license, texts }) => ({
+    name,
+    version: "",
+    license,
+    authors: [],
+    texts: texts.map((file) =>
+      normalize(
+        readFileSync(path.join(STANDARD, "installers", `${file}.txt`), "utf8"),
+      ),
+    ),
+  }));
+
+function render(packages: Pkg[], installers: Pkg[]): string {
   // Each text once, after the packages that carry it; texts differing only in how their lines are wrapped
   // are the same text.
   const byText = new Map<string, { text: string; packages: Pkg[] }>();
-  for (const pkg of packages) {
+  for (const pkg of [...packages, ...installers]) {
     for (const text of pkg.texts) {
       const key = text.replace(/\s+/g, " ");
       if (!byText.has(key)) byText.set(key, { text, packages: [] });
       byText.get(key)!.packages.push(pkg);
     }
   }
+  const line = (pkg: Pkg) =>
+    `${label(pkg)}  (${pkg.license || "see its licence below"})`;
   const rule = "=".repeat(80);
   const lines = [
     "Third-party software in Jurnataru",
@@ -146,9 +186,11 @@ function render(packages: Pkg[]): string {
     "software listed below, each under its own licence, whose text follows the list. The notices of",
     "Chromium, which Electron includes, are in the file LICENSES.chromium.html next to the application.",
     "",
-    ...packages.map(
-      (pkg) => `${label(pkg)}  (${pkg.license || "see its licence below"})`,
-    ),
+    ...packages.map(line),
+    "",
+    "The installers for Windows and the AppImage for Linux also contain:",
+    "",
+    ...installers.map(line),
   ];
   for (const { text, packages: users } of byText.values()) {
     lines.push(
@@ -242,7 +284,7 @@ export function thirdPartyLicences(): Plugin {
       this.emitFile({
         type: "asset",
         fileName: LICENCES_FILE,
-        source: render(unique),
+        source: render(unique, installerParts()),
       });
     },
   };

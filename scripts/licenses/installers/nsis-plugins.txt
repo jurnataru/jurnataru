@@ -1,0 +1,12 @@
+UAC plug-in, by Anders Kjersem: zlib/libpng licence, whose text is in the licence of NSIS.
+Source: https://nsis.sourceforge.io/UAC_plug-in
+
+WinShell plug-in, by Anders Kjersem: published as freeware, with no other terms.
+Source: https://nsis.sourceforge.io/WinShell_plug-in
+
+StdUtils plug-in, Copyright (C) 2004-2018 LoRd_MuldeR: GNU Lesser General Public License, version 2.1 or later.
+Source: https://codeberg.org/MuldeR/stdutils
+
+Nsis7z plug-in, Copyright (c) 1999-2016 Igor Pavlov, Nik Medved, Marek Mizanin, Stuart Welch: GNU Lesser General
+Public License, as 7-Zip, which it is built from.
+Source: https://nsis.sourceforge.io/Nsis7z_plug-in and https://www.7-zip.org
