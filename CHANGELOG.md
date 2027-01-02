@@ -4,7 +4,7 @@ All notable changes to Jurnataru are documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.1] - 2027-01-02
 
 ### Changed
 - The update check no longer sends GitHub the random ID that the update library adds
