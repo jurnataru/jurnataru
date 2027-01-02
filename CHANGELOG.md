@@ -4,6 +4,13 @@ All notable changes to Jurnataru are documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- The update check no longer sends GitHub the random ID that the update library adds
+- On Windows and Linux, text fields no longer check spelling: for some languages on Windows, and always on Linux, it
+  downloaded a dictionary from Google
+
 ## [1.0.0] - 2027-01-01
 
 First public release of Jurnataru, free and open source.
