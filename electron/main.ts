@@ -1,4 +1,8 @@
 import { app, BrowserWindow, ipcMain, dialog, Menu, shell } from "electron";
+import type {
+  BeforeSendResponse,
+  OnBeforeSendHeadersListenerDetails,
+} from "electron";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
@@ -183,6 +187,18 @@ ipcMain.handle("app:checkUpdateNotification", () => {
   return version;
 });
 
+// ─── SPELL CHECK ───────────────────────────────────────
+
+// Electron downloads spelling dictionaries from Google: always on Linux, and on Windows for the languages the
+// system has none for. Both calls must run as the session is created: once the app is ready, or with the
+// `spellcheck` web preference, the download still starts. macOS only uses its own spell checker.
+if (process.platform !== "darwin") {
+  app.on("session-created", (session) => {
+    session.setSpellCheckerEnabled(false);
+    session.setSpellCheckerLanguages([]);
+  });
+}
+
 // ─── APP LIFECYCLE ─────────────────────────────────────
 
 // Closing the window quits, except on macOS, where an app stays open without windows until Cmd+Q and the
@@ -223,6 +239,22 @@ const setupAutoUpdater = () => {
 
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
+
+  // The updater sends a random ID, the same at every check, meant for staged rollouts. They are decided on this
+  // computer, so the server doesn't need it.
+  autoUpdater.netSession.webRequest.onBeforeSendHeaders(
+    (
+      details: OnBeforeSendHeadersListenerDetails,
+      callback: (response: BeforeSendResponse) => void,
+    ) => {
+      const requestHeaders = Object.fromEntries(
+        Object.entries(details.requestHeaders).filter(
+          ([name]) => name.toLowerCase() !== "x-user-staging-id",
+        ),
+      );
+      callback({ requestHeaders });
+    },
+  );
 
   autoUpdater.on(
     "update-available",
