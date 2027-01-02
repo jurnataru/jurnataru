@@ -10,6 +10,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - The update check no longer sends GitHub the random ID that the update library adds
 - On Windows and Linux, text fields no longer check spelling: for some languages on Windows, and always on Linux, it
   downloaded a dictionary from Google
+- The list of third-party licences, under Settings → About, now includes the software added by the installers
 
 ## [1.0.0] - 2027-01-01
 
